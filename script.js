@@ -119,6 +119,36 @@ const cities=[
     "Dubai",
     25.2048,
     55.2708
+  ],
+  [
+    "Melbourne",
+    -37.8136,
+    144.9631
+  ],
+  [
+    "Shanghai",
+    31.2304,
+    121.4737
+  ],
+  [
+    "Moscow",
+    55.7558,
+    37.6173
+  ],
+  [
+    "Bishkek",
+    42.8746,
+    74.5698
+  ],
+  [
+    "Oakland, California",
+    37.8044,
+    -122.2712
+  ],
+  [
+    "Memphis",
+    35.1495,
+    -90.049
   ]
 ];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -221,8 +251,35 @@ const excerpts=[
   [
     "Cosmopolitan Crossroads",
     "In her study about Dubai, Everyday Life in the Spectacular City, ethnographer Rana AlMutawa shows how Emiratis and the (noncitizen) residents who comprise the other 90% of the population find shared culture at a ‘Cosmopolitan Crossroads.’ Dubai, she writes, seeks to mediate between its ‘old’ customs and ‘new’ global urban ways of being, looking toward a future designed to attract Westerners…"
+  ],
+  [
+    "Chinatown and the Politics of Exclusion",
+    "Two of the oldest continuous Chinese neighborhoods (outside China, of course) are found in Melbourne, Australia, and San Francisco, California. In Melbourne, Chinese immigrants sought out opportunities in Australia’s gold rush but were quickly repressed. In 1901, the implementation of the “White Australia Policy” further depressed the Chinese population and its business enterprises (the racist policy was reversed in 1947…"
+  ],
+  [
+    "Underground Music Spaces",
+    "Yuyintang, for instance, was a Shanghai music venue started in an abandoned warehouse in the early 2000s. According to one of the founders of the club, the beginning brought together only about twenty bands and “every single person knew everyone else.” Mixing rock, pop, and poetry, it was a space to explore original music and lyrics. Another venue was literally underground “in the basement of an old apartment block in the dense residential area of inner-city Shanghai.” The venue, called Basement6, bore the hallmarks of an alternative mode of being: the falling-apart space, a “wet smell,” and a low ceiling in which the lime plaster was decomposing."
+  ],
+  [
+    "Punk Culture Travels",
+    "And the iconic CBGB font and framework has been exported time and again. In one case, a Moscow based hot dog cart called ‘Dog Eat Dog’ claims to have been inspired by the music club and New York’s punk scene, while also offering vegan hot dogs to reflect a street culture “where choice, respect and inner freedom are important. Taste remains real - and meaning acquires a new meaning.”"
+  ],
+  [
+    "Order in the Osh Bazaar",
+    "The Osh Bazaar is the largest marketplace in central Bishkek, the capital city of Kyrgyzstan, and it is visited by tens of thousands every day. In her study of Osh, political scientist Regine Spector finds sources of order, which she defines in terms of cleanliness, legal rights, state regulation of private businesses, personal discipline and respect, and peace, ranging from the internal organizations of the bazaar marketplace (e.g., trade unions) to the loose regulatory landscape of the post-Soviet government."
+  ],
+  [
+    "The Cultural Travels of Crab Rangoon",
+    "Then there’s “Crab Rangoon,” a Chinese American restaurant staple stuffed with crab and cream cheese, named after a Burmese city (that’s actually pronounced “Yangon,” “Rangoon” being the British colonial pronunciation), and originating in a California chain of tiki bars called Trader Vic’s, launched in Oakland back in the 1960s."
+  ],
+  [
+    "The Musical Terroir of Soulsville",
+    "Take the Stax Records Museum of American Soul Music in South Memphis, Tennessee. A landmark of “Soulsville, USA,” a neighborhood that was and remains economically impoverished, the building was once a movie theater, but then at the tail end of the 1950s became a record shop that doubled as a recording studio. If Naples' urban culture terroir is its pizza, then South Memphis’s was based on a highly localized system of musical production, characterized by raw talent literally walking straight off the street and into the studio."
   ]
 ];
 function excerptNode(i){const box=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p'),c=document.createElement('small');h.textContent=cities[i][0]+' / '+excerpts[i][0];p.textContent='“'+excerpts[i][1]+'”';c.textContent='Excerpt from The Urban Way';box.append(h,p,c);return box}
 let map=null,markers=[];if(window.L){map=L.map('map',{scrollWheelZoom:false}).setView([20,0],2);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map)}else{document.querySelector('#map').hidden=true}const cityButtons=document.querySelector('#cityButtons');function selectCity(i){const el=document.querySelector('#cityDisplay');el.replaceChildren(excerptNode(i));animate(el);[...cityButtons.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));if(map){if(innerWidth>700){markers[i].openPopup()}else{map.closePopup();map.panTo(markers[i].getLatLng(),{animate:!reduced.matches})}}}cities.forEach(([n,lat,lon],i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed','false');b.onclick=()=>selectCity(i);cityButtons.append(b);if(map){const m=L.marker([lat,lon],{title:n,alt:n,icon:L.divIcon({className:'atlas-marker',html:'<span></span>',iconSize:[14,14],iconAnchor:[7,7]})}).addTo(map).bindPopup(excerptNode(i),{maxWidth:320,maxHeight:220,className:'urban-popup'});m.on('click',()=>selectCity(i));markers.push(m)}});
 const indexItems=[...document.querySelectorAll('#indexList li')],terms=indexItems.map(e=>e.textContent),scape=document.querySelector('#wordscape');let deck=[],indexTimer;function refill(){deck=[...terms];for(let i=deck.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[deck[i],deck[k]]=[deck[k],deck[i]]}}let wordLayout=0;function showWords(){const styles=[0,1,2,3].map(x=>(x+wordLayout)%4);wordLayout=(wordLayout+1)%4;const frag=document.createDocumentFragment();for(let i=0;i<4;i++){if(i===0&&deck.length<4)refill();const span=document.createElement('span');span.textContent=deck.pop();span.className='word word-'+styles[i];frag.append(span)}scape.replaceChildren(frag);animate(scape)}function indexLabel(){clearInterval(indexTimer);if(!reduced.matches)indexTimer=setInterval(showWords,14000)}showWords();indexLabel();document.querySelector("#anotherFour").onclick=()=>{showWords();indexLabel()};const search=document.querySelector('#indexSearch');function norm(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}function filterIndex(){let count=0;for(const item of indexItems){item.hidden=!norm(item.textContent).includes(norm(search.value.trim()));if(!item.hidden)count++}document.querySelector('#indexCount').textContent=`${count} of ${terms.length} entries`}search.oninput=filterIndex;filterIndex();
+
+// Editorial hero: rotate only after the next photograph loads.
+(()=>{const slides=[...document.querySelectorAll('.hero-slides img')];if(slides.length<2)return;let active=0,timer;const stop=()=>clearInterval(timer);function start(){stop();if(reduced.matches)return;timer=setInterval(()=>{const next=(active+1)%slides.length;if(!slides[next].complete||!slides[next].naturalWidth)return;slides[next].classList.add('active');slides[active].classList.remove('active');active=next},6500)}const toggle=document.querySelector('#heroToggle');let paused=false;toggle.onclick=()=>{paused=!paused;toggle.textContent=paused?'Play photographs':'Pause photographs';if(paused)stop();else start()};reduced.addEventListener('change',()=>{if(!paused)start()});start()})();
